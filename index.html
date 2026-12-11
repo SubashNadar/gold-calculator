@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gold price calculator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, exact, counter-side tool. IDEA: a jeweller's estimate slip.
+   PICTURE: the live total, large, on a gold slab right under the inputs.
+   COLOUR and TYPE: white ground, ink, one warm gold slab; Manrope.
+   LAYOUT: one column on phone (inputs, slip, checklist); two columns above 860px. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121212);--ink:light-dark(#15130f,#f3efe6);--mute:light-dark(#6b665c,#a8a296);--line:light-dark(#e6e1d6,#2c2a26);--gold:light-dark(#f2c94c,#c9a227);--gold-ink:#1d1704;--card:light-dark(#faf8f3,#1b1a17);--focus:#b8860b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Manrope,system-ui,sans-serif;overflow-x:clip}
+h1,h2{margin:0;line-height:1.1;text-wrap:balance}
+.wrap{max-width:1100px;margin:0 auto;padding:18px max(4vw,14px) 40px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<style>
+header{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+header h1{font-size:clamp(24px,5vw,34px);font-weight:800}
+header p{margin:0;color:var(--mute);font-size:13px}
+.grid{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:860px){.grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.side{position:sticky;top:12px;align-self:start}}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:14px}
+.f{display:flex;flex-direction:column;gap:6px}
+.f>label,.lbl{font-size:13px;font-weight:600;color:var(--mute)}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+input[type=number],input[type=text]{font:inherit;font-size:18px;font-weight:700;width:100%;min-height:48px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+input:focus-visible,button:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{font:inherit;font-size:15px;font-weight:700;min-height:44px;padding:6px 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.hint{font-size:13px;color:var(--mute);margin:0}
+.tog{display:flex;gap:10px;align-items:flex-start;font-size:14px;cursor:pointer}
+.tog input{width:20px;height:20px;margin-top:2px;flex:none;accent-color:var(--focus)}
+</style>
+<header>
+  <h1>Gold price calculator</h1>
+  <p>Enter what the shop tells you. Nothing leaves your phone.</p>
+</header>
+
+<div class="grid">
+<div class="colL">
+<section class="panel" aria-label="Inputs">
+  <div class="f"><span class="lbl">Metal and purity</span>
+    <div class="seg" id="karat">
+      <button data-v="24">24K · 999</button><button data-v="22">22K · 916</button><button data-v="18">18K · 750</button><button data-v="silver">Silver</button><button data-v="custom">Custom</button>
+    </div>
+    <div class="row" id="customKBox">
+      <div class="f"><label for="ckLabel">Name (optional)</label><input id="ckLabel" type="text" maxlength="20" placeholder="e.g. 20K or 14K"></div>
+      <div class="f"><label for="cfine">Purity (%)</label><input id="cfine" type="number" inputmode="decimal" min="0" max="100" step="any" placeholder="e.g. 83.3"></div>
+    </div>
+  </div>
+  <div class="f"><span class="lbl">Rate is quoted per</span>
+    <div class="seg" id="unit"><button data-v="1">1 g</button><button data-v="10">10 g</button><button data-v="1000">1 kg</button><button data-v="custom">Custom</button></div>
+    <div class="f" id="customUBox"><label for="cunit">Rate is for how many grams?</label><input id="cunit" type="number" inputmode="decimal" min="0" step="any" placeholder="e.g. 8 (one sovereign)"></div>
+  </div>
+  <div class="f" id="basisBox"><span class="lbl">The rate you entered is for</span>
+    <div class="seg" id="basis"><button data-v="same">This purity</button><button data-v="24">24K (convert it)</button></div>
+    <p class="hint" id="basisHint"></p>
+  </div>
+  <div class="row">
+    <div class="f"><label for="rate">Live rate (₹)</label><input id="rate" type="number" inputmode="decimal" min="0" step="any" placeholder="e.g. 72000"></div>
+    <div class="f"><label for="qty">Weight (grams)</label><input id="qty" type="number" inputmode="decimal" min="0" step="any" placeholder="e.g. 10"></div>
+  </div>
+  <div class="f"><span class="lbl">Making charges as</span>
+    <div class="seg" id="mmode"><button data-v="pct">% of value</button><button data-v="perg">₹ per gram</button><button data-v="flat">₹ total</button></div>
+  </div>
+  <div class="row">
+    <div class="f"><label for="making" id="makingLbl">Making (%)</label><input id="making" type="number" inputmode="decimal" min="0" step="any" placeholder="0"></div>
+    <div class="f"><label for="gst">GST (%)</label><input id="gst" type="number" inputmode="decimal" min="0" step="any" value="3"></div>
+  </div>
+  <label class="tog"><input type="checkbox" id="sepGst"><span>Making charges billed separately with <b>5% GST</b> (custom or job-work pieces). Leave off for a normal shop bill, where GST is on the whole amount.</span></label>
+  <div class="f"><label for="other">Other charges, incl. tax (₹) · hallmark, stones, etc.</label><input id="other" type="number" inputmode="decimal" min="0" step="any" placeholder="0"></div>
+</section>
+
+<style>
+.colL{display:flex;flex-direction:column;gap:16px}
+.panel h2{font-size:20px;font-weight:800}
+.piece{border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:10px;background:var(--bg)}
+.piece .ph{display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:15px}
+.piece .net{font-size:13px;color:var(--mute)}
+select{font:inherit;font-size:16px;font-weight:700;width:100%;min-height:48px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+.ghost{font:inherit;font-weight:700;min-height:44px;padding:6px 14px;border-radius:10px;border:1px dashed var(--mute);background:transparent;color:var(--ink);cursor:pointer}
+.rm{font:inherit;font-size:13px;font-weight:700;min-height:36px;padding:4px 10px;border-radius:8px;border:1px solid var(--line);background:transparent;color:var(--mute);cursor:pointer}
+</style>
+<section class="panel" aria-label="Old gold">
+  <h2>Old gold</h2>
+  <div class="seg" id="oldMode"><button data-v="none">No old gold</button><button data-v="exchange">Exchange for new</button><button data-v="sell">Sell for cash</button></div>
+  <div id="oldBody" style="display:flex;flex-direction:column;gap:14px">
+    <div class="f"><span class="lbl">The old gold rate you enter is</span>
+      <div class="seg" id="oBasis"><button data-v="24">24K rate (apply purity %)</button><button data-v="same">Shop's rate for each piece's purity</button></div>
+    </div>
+    <div class="row">
+      <div class="f"><label for="orate">Old gold rate (₹)</label><input id="orate" type="number" inputmode="decimal" min="0" step="any" placeholder="e.g. 78000"></div>
+      <div class="f"><label for="ounit">Rate is per (grams)</label><input id="ounit" type="number" inputmode="decimal" min="0" step="any" value="10"></div>
+    </div>
+    <div class="row">
+      <div class="f"><label for="dedEx">Exchange deduction (%)</label><input id="dedEx" type="number" inputmode="decimal" min="0" max="100" step="any" placeholder="e.g. 2"></div>
+      <div class="f"><label for="dedSell">Sell deduction (%)</label><input id="dedSell" type="number" inputmode="decimal" min="0" max="100" step="any" placeholder="e.g. 5"></div>
+    </div>
+    <div id="oldRows" style="display:flex;flex-direction:column;gap:10px"></div>
+    <button class="ghost" id="addOld" type="button">+ Add another piece</button>
+    <label class="tog" id="gstNetBox"><input type="checkbox" id="gstNet"><span>GST only on the amount left after exchange. Ask the shop: many charge GST on the full new bill.</span></label>
+  </div>
+</section>
+</div>
+
+<div class="side">
+<style>
+.slip{background:var(--gold);color:var(--gold-ink);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:4px}
+.slip .k{font-size:13px;font-weight:700}
+.slip .big{font-size:clamp(36px,9vw,54px);font-weight:800;line-height:1.05;white-space:nowrap}
+.slip .sub{font-size:14px;font-weight:600}
+.lines{margin-top:12px;border-top:1px dashed rgba(29,23,4,.45);padding-top:8px;font-size:14px}
+.lines div{display:flex;justify-content:space-between;gap:12px;padding:4px 0}
+.lines span:last-child{white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:700}
+.lines .tot{border-top:1px solid rgba(29,23,4,.5);margin-top:4px;padding-top:8px;font-weight:800;font-size:16px}
+.copy{margin-top:10px;font:inherit;font-weight:700;min-height:44px;border-radius:10px;border:1px solid var(--gold-ink);background:transparent;color:var(--gold-ink);cursor:pointer}
+.empty{font-size:15px;font-weight:600}
+</style>
+<section class="slip" aria-live="polite" id="slip"><p class="empty">Enter the live rate and the weight to see the price.</p></section>
+</div>
+</div>
+
+<style>
+.chk{margin-top:18px}
+.chk h2{font-size:22px;font-weight:800;margin-bottom:4px}
+.chk ul{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:0;grid-template-columns:minmax(0,1fr)}
+@media(min-width:860px){.chk ul{grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:24px}}
+.chk li label{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.chk input{width:22px;height:22px;flex:none;margin-top:2px;accent-color:var(--focus)}
+.chk b{display:block;font-size:15px}.chk small{color:var(--mute);font-size:13px}
+.tag{display:inline-block;background:var(--gold);color:var(--gold-ink);font-weight:800;font-size:13px;padding:1px 8px;border-radius:6px}
+.foot{margin-top:18px;font-size:13px;color:var(--mute)}
+</style>
+<section class="chk">
+  <h2 id="chkTitle">What to check</h2>
+  <p class="hint" id="chkSub"></p>
+  <ul id="chk"></ul>
+  <p class="foot">For guidance only, not financial advice. Karat conversion uses hallmark fineness (22K = 91.6%, 18K = 75%); shops may round their own 22K and 18K rates differently, so prefer the rate they quote for that purity.</p>
+</section>
+</div>
+
+<style>
+body{padding-bottom:96px}
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--ink);color:var(--bg);padding:10px max(4vw,14px) calc(10px + env(safe-area-inset-bottom));display:flex;justify-content:space-between;align-items:center;gap:12px;box-shadow:0 -4px 16px rgba(0,0,0,.2)}
+.bar .sum{font-size:12px;opacity:.8;line-height:1.35}
+.bar .tv{font-size:26px;font-weight:800;white-space:nowrap}
+.bar .tl{font-size:12px;opacity:.8;text-align:right}
+</style>
+<div class="bar" aria-live="polite"><div class="sum" id="barSum">Enter rate and weight</div><div><div class="tl" id="barLbl">Total value</div><div class="tv" id="barTotal">₹0</div></div></div>
+<script>
+{
+const $ = (id) => document.getElementById(id);
+const FINE = { "24": 0.999, "22": 0.916, "18": 0.75 };
+const S = { karat: "22", unit: "10", basis: "same", mmode: "pct", oldMode: "none", oBasis: "24" };
+const OPUR = { "24": 99.9, "22": 91.6, "18": 75 };
+let OLD = [{ gross: "", stone: "", pur: "22", cp: "" }];
+const inputs = ["rate", "qty", "making", "gst", "other", "cfine", "ckLabel", "cunit", "orate", "ounit", "dedEx", "dedSell"];
+
+try {
+  const saved = JSON.parse(localStorage.getItem("goldcalc.v1") || "null");
+  if (saved) { Object.assign(S, saved.S || {}); inputs.forEach((k) => { if (saved[k] != null) $(k).value = saved[k]; }); $("sepGst").checked = !!saved.sep; $("gstNet").checked = !!saved.gstNet; if (Array.isArray(saved.OLD) && saved.OLD.length) OLD = saved.OLD; }
+} catch (e) {}
+
+const inr = (n) => "₹" + n.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const inr0 = (n) => "₹" + Math.round(n).toLocaleString("en-IN");
+const num = (id) => { const v = parseFloat($(id).value); return isFinite(v) && v >= 0 ? v : 0; };
+
+const COMMON = [
+  ["Itemised bill", "Rate, purity, gross and net weight, making, stone and hallmark charges, and GST shown separately."],
+  ["Weigh it in front of you", "Check the scale reads zero first, and note the weight on the bill."],
+  ["Exchange and buyback", "Ask what % is deducted if you exchange or sell it back later."],
+  ["Large payments", "Don't pay ₹2 lakh or more in cash. PAN is needed for purchases above ₹2 lakh."],
+];
+const OLDCHK = [
+  ["Old gold: purity tested in front of you", "Ask for an XRF or karat-meter test and the result in writing."],
+  ["Old gold: weighed in front of you", "Before any melting. Note gross weight, stone weight and net weight."],
+  ["Old gold: deduction % in writing", "Agree the exchange or sell deduction before they melt or test destructively."],
+  ["Old gold: bring the original bill", "Hallmarked pieces with an HUID are easier to value."],
+  ["Selling: large amounts by bank transfer", "Avoid taking big payouts in cash."],
+  ["Selling: keep the receipt", "Selling gold can attract capital gains tax."],
+];
+const BY = {
+  "24": { title: "Checks for 24K (999)", sub: "24K is mostly sold as coins and bars. It is too soft for everyday jewellery.", items: [
+    ["Mark reads 24K999 (or 999)", "Plus the BIS logo. Coins and bars should come in sealed, tamper-proof packs."],
+    ["Making should be low", "Coins and bars usually carry small making charges. Question a high % on a plain coin."],
+    ["Rate is today's 24K rate", "Compare it with the rate board in the shop and the one they quote verbally."],
+  ]},
+  "22": { title: "Checks for 22K (916)", sub: "22K is the usual purity for Indian gold jewellery.", items: [
+    ["Mark reads 22K916", "With the BIS logo and a 6-digit HUID stamped on the piece."],
+    ["Verify the HUID", "Enter it in the free BIS CARE app; it should show this jeweller and 22K."],
+    ["Rate is the 22K rate, not 24K", "If they quote 24K, convert it here with “24K (convert it)”."],
+    ["Making and wastage in writing", "Get the % or ₹/g before billing. Wastage (VA) is often added on top."],
+  ]},
+  "18": { title: "Checks for 18K (750)", sub: "18K is common for diamond and stone-set jewellery.", items: [
+    ["Mark reads 18K750", "With the BIS logo and a 6-digit HUID."],
+    ["Verify the HUID", "Use the BIS CARE app to confirm jeweller and purity."],
+    ["Stone weight deducted", "You should pay the gold rate on net gold weight only, not on stones."],
+    ["Stone or diamond certificate", "Ask for it for costly stones, and check stone charges separately on the bill."],
+    ["Rate is the 18K rate", "If they quote 24K, convert it here with “24K (convert it)”."],
+  ]},
+  custom: { title: "Checks for custom purity", sub: "Make sure the purity you entered matches the stamp and the bill.", items: [
+    ["Purity stamp matches", "The BIS mark should show the karat and fineness (e.g. 14K585, 20K833) plus a 6-digit HUID."],
+    ["Verify the HUID", "Use the BIS CARE app to confirm jeweller and purity."],
+    ["Rate is for this purity", "If they quote 24K, use “24K (convert it)” with your purity %."],
+    ["Stone weight deducted", "Pay the gold rate on net gold weight only."],
+  ]},
+  silver: { title: "Checks for silver", sub: "Silver is usually 925 (sterling) for jewellery and 999 for coins and bars.", items: [
+    ["Purity on the bill", "Ask for 925 or 999 to be written on the bill and stamped on the piece."],
+    ["Rate unit", "Silver is often quoted per kg. Pick “1 kg” above if so."],
+    ["Making per gram or per piece", "Silver making is often a fixed ₹/g; compare with the % they mention."],
+  ]},
+};
+
+function seg(id) {
+  $(id).querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.v === S[id])));
+}
+
+function drawOldRows() {
+  $("oldRows").innerHTML = OLD.map((o, i) => `
+    <div class="piece" data-i="${i}">
+      <div class="ph"><span>Piece ${i + 1}</span>${OLD.length > 1 ? `<button class="rm" type="button" data-rm="${i}">Remove</button>` : ""}</div>
+      <div class="row">
+        <div class="f"><label for="og${i}">Gross weight (g)</label><input id="og${i}" data-k="gross" type="number" inputmode="decimal" min="0" step="any" placeholder="e.g. 12" value="${o.gross}"></div>
+        <div class="f"><label for="os${i}">Stones / dirt (g)</label><input id="os${i}" data-k="stone" type="number" inputmode="decimal" min="0" step="any" placeholder="0" value="${o.stone}"></div>
+      </div>
+      <div class="row">
+        <div class="f"><label for="op${i}">Purity</label><select id="op${i}" data-k="pur">
+          ${[["24", "24K · 99.9%"], ["22", "22K · 91.6%"], ["18", "18K · 75%"], ["custom", "Custom %"]].map(([v, t]) => `<option value="${v}" ${o.pur === v ? "selected" : ""}>${t}</option>`).join("")}
+        </select></div>
+        <div class="f" ${o.pur === "custom" ? "" : 'style="visibility:hidden"'}><label for="oc${i}">Tested purity (%)</label><input id="oc${i}" data-k="cp" type="number" inputmode="decimal" min="0" max="100" step="any" placeholder="e.g. 88.5" value="${o.cp}"></div>
+      </div>
+      <div class="net" id="on${i}"></div>
+    </div>`).join("");
+}
+
+function oldCalc() {
+  const rpg = num("ounit") > 0 ? num("orate") / num("ounit") : 0;
+  const pieces = OLD.map((o) => {
+    const g = Math.max(0, parseFloat(o.gross) || 0), st = Math.max(0, parseFloat(o.stone) || 0);
+    const net = Math.max(0, g - st);
+    const pct = o.pur === "custom" ? Math.min(100, Math.max(0, parseFloat(o.cp) || 0)) : OPUR[o.pur];
+    const val = net * (S.oBasis === "24" ? rpg * pct / 100 : rpg);
+    return { net, pct, val };
+  });
+  const gross = pieces.reduce((a, p) => a + p.val, 0);
+  const ex = gross * (1 - Math.min(100, num("dedEx")) / 100);
+  const sell = gross * (1 - Math.min(100, num("dedSell")) / 100);
+  return { rpg, pieces, gross, ex, sell };
+}
+
+function fine() { return S.karat === "custom" ? num("cfine") / 100 : FINE[S.karat]; }
+
+function render() {
+  ["karat", "unit", "basis", "mmode"].forEach(seg);
+  const silver = S.karat === "silver", custom = S.karat === "custom";
+  $("customKBox").style.display = custom ? "" : "none";
+  $("customUBox").style.display = S.unit === "custom" ? "" : "none";
+  $("basisBox").style.display = silver || S.karat === "24" ? "none" : "";
+  const basis = silver || S.karat === "24" ? "same" : S.basis;
+  $("makingLbl").textContent = S.mmode === "pct" ? "Making (%)" : S.mmode === "perg" ? "Making (₹ per g)" : "Making (₹ total)";
+
+  const rate = num("rate"), qty = num("qty"), mk = num("making"), gst = num("gst"), other = num("other");
+  const unitG = S.unit === "custom" ? num("cunit") : Number(S.unit);
+  const perGram24or = unitG > 0 ? rate / unitG : 0;
+  const perGram = basis === "24" ? perGram24or * fine() : perGram24or;
+  $("basisHint").textContent = basis === "24" && rate > 0
+    ? `${custom ? "Custom purity" : S.karat + "K"} rate used: ${inr(perGram)}/g (24K rate × ${(fine() * 100).toFixed(1)}%)`
+    : "";
+
+  const ck = $("ckLabel").value.trim().replace(/[<>&"']/g, "");
+  const metalName = silver ? "Silver" : custom ? `${ck || (num("cfine") ? num("cfine") + "%" : "Custom")} gold` : `${S.karat}K gold`;
+
+  // Old gold
+  seg("oldMode"); seg("oBasis");
+  const oldOn = S.oldMode !== "none";
+  $("oldBody").style.display = oldOn ? "flex" : "none";
+  $("gstNetBox").style.display = S.oldMode === "exchange" ? "" : "none";
+  const O = oldCalc();
+  O.pieces.forEach((p, i) => { const el = $("on" + i); if (el) el.textContent = p.net > 0 ? `Net ${p.net} g at ${p.pct}% → ${inr(p.val)}` : ""; });
+  const hasOld = oldOn && O.gross > 0;
+  const oldVal = S.oldMode === "sell" ? O.sell : O.ex;
+  const dedPct = S.oldMode === "sell" ? num("dedSell") : num("dedEx");
+
+  // New gold
+  const hasNew = perGram > 0 && qty > 0;
+  const sep = $("sepGst").checked;
+  const N = (gstCredit) => {
+    const metal = perGram * qty;
+    const making = S.mmode === "pct" ? metal * mk / 100 : S.mmode === "perg" ? mk * qty : mk;
+    const gstMetal = (sep ? Math.max(0, metal - gstCredit) : Math.max(0, metal + making - gstCredit)) * gst / 100;
+    const gstMaking = sep ? making * 0.05 : 0;
+    return { metal, making, gstMetal, gstMaking, total: metal + making + gstMetal + gstMaking + other };
+  };
+  const netGst = hasOld && S.oldMode === "exchange" && $("gstNet").checked;
+  const n = hasNew ? N(netGst ? oldVal : 0) : null;
+
+  if (!hasNew && !hasOld) {
+    $("barLbl").textContent = "Total value"; $("barTotal").textContent = "₹0"; $("barSum").textContent = "Enter rate and weight";
+    $("slip").innerHTML = '<p class="empty">Enter the live rate and the weight to see the price.</p>';
+  } else {
+    const L = [];
+    if (hasNew) {
+      L.push([`${metalName}: ${qty} g × ${inr(perGram)}`, n.metal]);
+      L.push([S.mmode === "pct" ? `Making (${mk}%)` : S.mmode === "perg" ? `Making (${inr(mk)}/g)` : "Making (total)", n.making]);
+      L.push([sep ? `GST on metal (${gst}%)` : `GST (${gst}%) on ${netGst ? "amount after exchange" : "metal + making"}`, n.gstMetal]);
+      if (sep) L.push(["GST on making (5%)", n.gstMaking]);
+      if (other > 0) L.push(["Other charges", other]);
+    }
+    const OL = [];
+    if (hasOld) {
+      O.pieces.forEach((p, i) => { if (p.val > 0) OL.push([`Old piece ${i + 1}: ${p.net} g × ${p.pct}%`, p.val]); });
+      OL.push([`${S.oldMode === "sell" ? "Sell" : "Exchange"} deduction (${dedPct}%)`, -(O.gross - oldVal)]);
+    }
+    const newT = hasNew ? n.total : 0;
+    const net = newT - (hasOld ? oldVal : 0);
+    const head = !hasOld ? "You should pay about" : net >= 0 ? "You pay about" : "Shop pays you about";
+    const row = ([a, b]) => `<div><span>${a}</span><span>${b < 0 ? "− " + inr(-b) : inr(b)}</span></div>`;
+    let cmp = "";
+    if (hasOld && hasNew) {
+      const exPay = N($("gstNet").checked ? O.ex : 0).total - O.ex;
+      const sellPay = N(0).total - O.sell;
+      const f = (v) => (v >= 0 ? "pay " : "receive ") + inr0(Math.abs(v));
+      cmp = `<div class="lines"><div><span>If you exchange</span><span>${f(exPay)}</span></div><div><span>If you sell, then buy</span><span>${f(sellPay)}</span></div></div>`;
+    }
+    $("slip").innerHTML = `
+      <span class="k">${head}</span>
+      <span class="big">${inr0(Math.abs(net))}</span>
+      ${hasNew ? `<span class="sub">${inr(n.total / qty)} per gram all-in · ${(((n.total - n.metal) / n.metal) * 100).toFixed(1)}% over metal value</span>` : ""}
+      ${hasNew ? `<div class="lines">${L.map(row).join("")}<div class="tot"><span>New gold total</span><span>${inr(newT)}</span></div></div>` : ""}
+      ${hasOld ? `<div class="lines">${OL.map(row).join("")}<div class="tot"><span>Old gold value</span><span>− ${inr(oldVal)}</span></div></div>` : ""}
+      ${hasOld && hasNew ? `<div class="lines"><div class="tot"><span>${net >= 0 ? "You pay" : "Shop pays you"}</span><span>${inr(Math.abs(net))}</span></div></div>` : ""}
+      ${cmp}
+      <button class="copy" id="copyBtn" type="button">Copy this estimate</button>`;
+    $("barLbl").textContent = hasOld ? (net >= 0 ? "You pay" : "You receive") : "Total value";
+    $("barTotal").textContent = inr0(Math.abs(net));
+    $("barSum").textContent = hasOld
+      ? (hasNew ? `New ${inr0(newT)} − Old ${inr0(oldVal)}` : `Old gold ${inr0(O.gross)} − deduction ${inr0(O.gross - oldVal)}`)
+      : `Metal ${inr0(n.metal)} + Making ${inr0(n.making)} + GST ${inr0(n.gstMetal + n.gstMaking)}${other > 0 ? " + Other " + inr0(other) : ""}`;
+    $("copyBtn").onclick = () => {
+      const txt = [`Gold estimate${hasNew ? " — " + metalName : ""}`,
+        ...L.map(([a, b]) => `${a}: ${inr(b)}`), ...(hasNew ? [`New gold total: ${inr(newT)}`] : []),
+        ...OL.map(([a, b]) => `${a}: ${b < 0 ? "-" + inr(-b) : inr(b)}`), ...(hasOld ? [`Old gold value: ${inr(oldVal)}`] : []),
+        `${net >= 0 ? "You pay" : "Shop pays you"}: ${inr(Math.abs(net))}`].join("\n");
+      navigator.clipboard.writeText(txt).then(() => { $("copyBtn").textContent = "Copied"; }, () => { $("copyBtn").textContent = "Copy not allowed here"; });
+    };
+  }
+
+  const g = BY[S.karat];
+  $("chkTitle").textContent = g.title;
+  $("chkSub").textContent = g.sub;
+  $("chk").innerHTML = [...g.items, ...(S.oldMode !== "none" ? OLDCHK : []), ...COMMON]
+    .map(([t, d], i) => `<li><label><input type="checkbox" id="c-${S.karat}-${i}"><span><b>${t}</b><small>${d}</small></span></label></li>`)
+    .join("");
+
+  try { const o = { S, OLD, sep: $("sepGst").checked, gstNet: $("gstNet").checked }; inputs.forEach((k) => (o[k] = $(k).value)); localStorage.setItem("goldcalc.v1", JSON.stringify(o)); } catch (e) {}
+}
+
+function renderKeepChecks() {
+  const ticked = [...document.querySelectorAll("#chk input:checked")].map((x) => x.id);
+  render();
+  ticked.forEach((id) => { const el = document.getElementById(id); if (el) el.checked = true; });
+}
+
+["oldMode", "oBasis"].forEach((id) =>
+  $(id).addEventListener("click", (e) => {
+    const b = e.target.closest("button"); if (!b) return;
+    S[id] = b.dataset.v; id === "oldMode" ? render() : renderKeepChecks();
+  })
+);
+$("oldRows").addEventListener("input", (e) => {
+  const el = e.target, p = el.closest(".piece"); if (!p || !el.dataset.k) return;
+  OLD[Number(p.dataset.i)][el.dataset.k] = el.value;
+  if (el.dataset.k === "pur") drawOldRows();
+  renderKeepChecks();
+});
+$("oldRows").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-rm]"); if (!b) return;
+  OLD.splice(Number(b.dataset.rm), 1); drawOldRows(); renderKeepChecks();
+});
+$("addOld").addEventListener("click", () => { OLD.push({ gross: "", stone: "", pur: "22", cp: "" }); drawOldRows(); renderKeepChecks(); });
+$("gstNet").addEventListener("change", renderKeepChecks);
+["karat", "unit", "basis", "mmode"].forEach((id) =>
+  $(id).addEventListener("click", (e) => {
+    const b = e.target.closest("button"); if (!b) return;
+    S[id] = b.dataset.v;
+    if (id === "karat" && S.unit !== "custom") S.unit = b.dataset.v === "silver" ? "1000" : S.unit === "1000" ? "10" : S.unit;
+    id === "karat" ? render() : renderKeepChecks();
+  })
+);
+inputs.forEach((id) => $(id).addEventListener("input", renderKeepChecks));
+$("sepGst").addEventListener("change", renderKeepChecks);
+drawOldRows();
+render();
+}
+</script>
+</body>
+</html>
