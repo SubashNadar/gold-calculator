@@ -8,8 +8,10 @@ A phone-friendly calculator for buying gold and silver jewellery in India.
 
 - Price new jewellery from the shop's live rate: 24K, 22K, 18K, silver or a custom purity
 - Rate per 1 g, 10 g, 1 kg or any custom number of grams; convert a 24K rate to 22K/18K
-- Making charges as %, ₹ per gram or ₹ total; GST % (or 5% GST on making billed separately)
-- Old gold exchange or sell: several pieces, stone weight, tested purity, deduction %
+- Several items per bill, each with its own making charges (%, ₹ per gram or ₹ total), wastage % and making discount
+- GST % (or 5% GST on making billed separately)
+- Old gold or silver, exchange or sell: several pieces, stone weight, tested purity, pure rate or a rate per piece, deduction %
+- Clear all button to start fresh at the next shop
 - Shows what you pay (or what the shop pays you) and compares exchange vs sell
 - Buyer checklist for each purity: hallmark, HUID, stone weight, bill, buyback
 
