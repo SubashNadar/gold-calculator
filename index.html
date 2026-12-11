@@ -17,18 +17,24 @@
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Manrope,system-ui,sans-serif;overflow-x:clip;padding-bottom:96px}
 h1,h2{margin:0;line-height:1.1;text-wrap:balance}
-.wrap{max-width:1100px;margin:0 auto;padding:18px max(4vw,14px) 40px}
+.wrap{max-width:1240px;margin:0 auto;padding:18px max(4vw,14px) 40px}
+@media(min-width:980px){body{padding-bottom:0}.wrap{padding-top:28px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <div class="wrap">
 <style>
-header{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+header{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:14px}
+header .clear{flex:none}
 header h1{font-size:clamp(24px,5vw,34px);font-weight:800}
 header p{margin:4px 0 0;color:var(--mute);font-size:13px}
 .grid{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
-@media(min-width:860px){.grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.side{position:sticky;top:12px;align-self:start}}
+@media(min-width:980px){
+  .grid{grid-template-columns:minmax(0,1.25fr) minmax(340px,1fr);gap:24px;align-items:start}
+  .side{position:sticky;top:16px;max-height:calc(100vh - 32px);overflow-y:auto;border-radius:14px}
+}
+@media(min-width:1280px){.grid{grid-template-columns:minmax(0,1.35fr) minmax(400px,1fr)}}
 .colL{display:flex;flex-direction:column;gap:16px}
 .panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:14px}
 .panel h2{font-size:20px;font-weight:800}
@@ -38,8 +44,11 @@ header p{margin:4px 0 0;color:var(--mute);font-size:13px}
 input[type=number],input[type=text],select{font:inherit;font-size:18px;font-weight:700;width:100%;min-height:48px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
 select{font-size:16px;padding:8px 10px}
 input:focus-visible,button:focus-visible,select:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+input[type=number]{-moz-appearance:textfield;appearance:textfield}
+input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+@media(hover:hover){.seg button:not([aria-pressed=true]):hover,.ghost:hover,.rm:hover,.clear:not(.arm):hover{border-color:var(--ink)}}
 .seg{display:flex;flex-wrap:wrap;gap:6px}
-.seg button{font:inherit;font-size:15px;font-weight:700;min-height:44px;padding:6px 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.seg button{flex:1 1 auto;font:inherit;font-size:15px;font-weight:700;min-height:44px;padding:6px 11px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
 .seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .hint{font-size:13px;color:var(--mute);margin:0}
 .tog{display:flex;gap:10px;align-items:flex-start;font-size:14px;cursor:pointer}
@@ -143,7 +152,7 @@ input:focus-visible,button:focus-visible,select:focus-visible{outline:3px solid 
 .chk{margin-top:18px}
 .chk h2{font-size:22px;font-weight:800;margin-bottom:4px}
 .chk ul{list-style:none;margin:10px 0 0;padding:0;display:grid;grid-template-columns:minmax(0,1fr)}
-@media(min-width:860px){.chk ul{grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:24px}}
+@media(min-width:700px){.chk ul{grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:24px}}
 .chk li label{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);cursor:pointer}
 .chk input{width:22px;height:22px;flex:none;margin-top:2px;accent-color:var(--focus)}
 .chk b{display:block;font-size:15px}.chk small{color:var(--mute);font-size:13px}
@@ -171,12 +180,15 @@ input:focus-visible,button:focus-visible,select:focus-visible{outline:3px solid 
 </div>
 
 <style>
-.bar{position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--ink);color:var(--bg);padding:10px max(4vw,14px) calc(10px + env(safe-area-inset-bottom));display:flex;justify-content:space-between;align-items:center;gap:12px;box-shadow:0 -4px 16px rgba(0,0,0,.2)}
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--ink);color:var(--bg);padding:10px max(4vw,14px) calc(10px + env(safe-area-inset-bottom));display:flex;justify-content:space-between;align-items:center;gap:12px;box-shadow:0 -4px 16px rgba(0,0,0,.2);border:0;width:100%;font:inherit;text-align:left;cursor:pointer}
+.bar .more{font-size:12px;opacity:.7;margin-top:2px;text-decoration:underline}
+@media(min-width:980px){.bar{display:none}}
 .bar .sum{font-size:12px;opacity:.8;line-height:1.35}
-.bar .tv{font-size:26px;font-weight:800;white-space:nowrap}
+.bar .tv{font-size:clamp(22px,6.5vw,26px);font-weight:800;white-space:nowrap}
+.bar>div:last-child{flex:none}
 .bar .tl{font-size:12px;opacity:.8;text-align:right}
 </style>
-<div class="bar" aria-live="polite"><div class="sum" id="barSum">Enter rate and weight</div><div><div class="tl" id="barLbl">Total value</div><div class="tv" id="barTotal">₹0</div></div></div>
+<button class="bar" id="bar" type="button" aria-live="polite" aria-label="Show full breakdown"><div class="sum"><div id="barSum">Enter rate and weight</div><div class="more">See full breakdown</div></div><div><div class="tl" id="barLbl">Total value</div><div class="tv" id="barTotal">₹0</div></div></button>
 
 <script>
 {
@@ -522,6 +534,9 @@ $("clearAll").addEventListener("click", () => {
   drawItems(); drawOldRows(); render();
   window.scrollTo({ top: 0 });
 });
+
+$("bar").addEventListener("click", () => $("slip").scrollIntoView({ behavior: "smooth", block: "start" }));
+$("slip").style.scrollMarginTop = "12px";
 
 drawItems();
 drawOldRows();
