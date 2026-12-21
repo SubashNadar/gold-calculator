@@ -13,6 +13,7 @@ A phone-friendly calculator for buying gold and silver jewellery in India.
 - Old gold or silver, exchange or sell: several pieces, stone weight, tested purity, pure rate or a rate per piece, deduction %
 - Clear all button to start fresh at the next shop
 - Shows what you pay (or what the shop pays you) and compares exchange vs sell
+- Gold loan eligibility menu ([direct link](https://subashnadar.github.io/gold-calculator/#loan)): the most you can borrow under RBI limits (85% / 80% / 75%), grams to pledge for the amount you need, EMI and total interest
 - Buyer checklist for each purity: hallmark, HUID, stone weight, bill, buyback
 
 Everything runs in the browser. Nothing is sent anywhere; inputs are remembered only on your own device.

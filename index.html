@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Gold price calculator</title>
-<meta name="description" content="Gold and silver jewellery price calculator for Indian shops: purity, making, wastage, GST, old gold exchange and a buyer checklist.">
+<meta name="description" content="Gold and silver jewellery price calculator for Indian shops: purity, making, wastage, GST, old gold exchange, gold loan eligibility and a buyer checklist.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -60,15 +60,35 @@ input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-
 .rm{font:inherit;font-size:13px;font-weight:700;min-height:36px;padding:4px 10px;border-radius:8px;border:1px solid var(--line);background:transparent;color:var(--mute);cursor:pointer}
 .clear{font:inherit;font-size:14px;font-weight:700;min-height:44px;padding:6px 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
 .clear.arm{background:#b3261e;border-color:#b3261e;color:#fff}
+.menu{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;margin-bottom:16px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+.menu button{font:inherit;font-size:15px;font-weight:800;line-height:1.2;min-height:48px;padding:6px 8px;border:0;border-radius:10px;background:transparent;color:var(--ink);cursor:pointer}
+.menu button[aria-current=page]{background:var(--gold);color:var(--gold-ink)}
+[hidden]{display:none!important}
+.link{font:inherit;font-size:14px;font-weight:700;min-height:44px;padding:4px 0;border:0;background:transparent;color:var(--mute);text-align:left;cursor:pointer;align-self:flex-start}
+.fold summary{font-weight:700;font-size:15px;cursor:pointer;min-height:44px;display:flex;justify-content:space-between;align-items:center;gap:12px;list-style:none}
+.fold summary::-webkit-details-marker{display:none}
+.fold summary::after{content:"+";font-size:20px;line-height:1;flex:none}
+.fold[open] summary::after{content:"−"}
+.fold p{margin:0 0 12px;font-size:14px;color:var(--mute)}
+.folds .fold{border-bottom:1px solid var(--line)}
+.folds h2{margin-bottom:6px}
+summary:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.slip .fold{border-top:1px dashed rgba(29,23,4,.45);margin-top:8px}
+.slip .fold .lines{margin:0;border:0;padding:0 0 6px}
 </style>
 <header>
   <div>
     <h1>Gold price calculator</h1>
-    <p>Enter what the shop tells you. Nothing leaves your phone.</p>
+    <p id="tagline">Enter what the shop tells you. Nothing leaves your phone.</p>
   </div>
   <button class="clear" id="clearAll" type="button">Clear all</button>
 </header>
+<nav class="menu" id="menu" aria-label="Calculator">
+  <button type="button" data-view="price">Buy or exchange</button>
+  <button type="button" data-view="loan">Gold loan eligibility</button>
+</nav>
 
+<div id="viewPrice">
 <div class="grid">
 <div class="colL">
 <section class="panel" aria-label="Rate">
@@ -177,6 +197,56 @@ input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-
   </details>
   <p class="foot">For guidance only, not financial advice. Karat conversion uses hallmark fineness (22K = 91.6%, 18K = 75%); shops may round their own rates, so prefer the rate they quote for that purity.</p>
 </section>
+</div>
+
+<div id="viewLoan" hidden>
+<div class="grid">
+<div class="colL">
+<section class="panel" aria-label="Gold rate">
+  <div class="f"><span class="lbl">Today's rate, without GST</span>
+    <div class="seg" id="lRateK"><button type="button" data-v="24">24K</button><button type="button" data-v="22">22K</button></div>
+  </div>
+  <div class="row">
+    <div class="f"><label for="lrate">Rate (₹)</label><input id="lrate" type="number" inputmode="decimal" min="0" step="any"></div>
+    <div class="f"><label for="lunit">Per (grams)</label><input id="lunit" type="number" inputmode="decimal" min="0" step="any" value="10"></div>
+  </div>
+</section>
+
+<section class="panel" aria-label="Your gold">
+  <h2>Your gold</h2>
+  <div id="lRows" style="display:flex;flex-direction:column;gap:10px"></div>
+  <button class="ghost" id="addL" type="button">+ Add another piece</button>
+</section>
+
+<section class="panel" aria-label="Loan">
+  <div class="f"><label for="lask">Amount you need, ₹ (optional)</label><input id="lask" type="number" inputmode="decimal" min="0" step="any" placeholder="e.g. 100000"></div>
+  <div id="lCost" style="display:flex;flex-direction:column;gap:14px">
+    <div class="f"><span class="lbl">Repay by</span>
+      <div class="seg" id="lRepay"><button type="button" data-v="emi">EMI</button><button type="button" data-v="int">Interest monthly</button><button type="button" data-v="end">All at end</button></div>
+    </div>
+    <div class="row">
+      <div class="f"><label for="lint">Interest (% a year)</label><input id="lint" type="number" inputmode="decimal" min="0" step="any" placeholder="e.g. 10"></div>
+      <div class="f"><label for="lmon" id="lmonLbl">Months</label><input id="lmon" type="number" inputmode="numeric" min="1" step="1" placeholder="e.g. 12"></div>
+    </div>
+  </div>
+  <details class="fold" id="lMore">
+    <summary>More options</summary>
+    <div class="row">
+      <div class="f"><label for="lowe">Loans on your other gold (₹)</label><input id="lowe" type="number" inputmode="decimal" min="0" step="any" placeholder="0"></div>
+      <div class="f"><label for="lltv">Lender's own limit (%)</label><input id="lltv" type="number" inputmode="decimal" min="0" max="100" step="any" placeholder="e.g. 70"></div>
+    </div>
+  </details>
+</section>
+</div>
+<div class="side"><section class="slip" aria-live="polite" id="lSlip"></section></div>
+</div>
+
+<section class="chk folds">
+  <h2>Before you pledge</h2>
+  <div id="lChk"></div>
+  <p class="foot">Estimate only. The lender decides.</p>
+</section>
+</div>
 </div>
 
 <style>
@@ -517,7 +587,192 @@ inputs.forEach((id) => $(id).addEventListener("input", renderKeepChecks));
 $("sepGst").addEventListener("change", renderKeepChecks);
 $("gstNet").addEventListener("change", renderKeepChecks);
 
-// Clear all: tap twice (dialogs are unreliable inside embedded pages).
+// ---------- gold loan eligibility
+const LKEY = "goldcalc.loan.v1";
+const LPUR = { "24": 1, "22": 0.916, "20": 0.833, "18": 0.75, "14": 0.585 };
+const LPUR_LABEL = [["24", "24K · 999"], ["22", "22K · 916"], ["20", "20K · 833"], ["18", "18K · 750"], ["14", "14K · 585"], ["custom", "Custom %"]];
+const LMAX_G = { orn: 1000, coin: 50 }; // RBI: grams per borrower
+const LTIERS = [[250000, 0.85], [500000, 0.8], [Infinity, 0.75]]; // RBI: loan size up to, max share of value
+const lInputs = ["lrate", "lunit", "lint", "lmon", "lltv", "lask", "lowe"];
+const newL = () => ({ type: "orn", pur: "22", cp: "", gross: "", stone: "", more: false });
+const L_DEF = { lRateK: "24", lRepay: "emi" };
+let LS = { ...L_DEF }, LG = [newL()];
+let view = "price";
+try {
+  const saved = JSON.parse(localStorage.getItem(LKEY) || "null");
+  if (saved) {
+    Object.assign(LS, saved.LS || {});
+    lInputs.forEach((k) => { if (saved[k] != null) $(k).value = saved[k]; });
+    if (Array.isArray(saved.LG) && saved.LG.length) LG = saved.LG;
+  }
+} catch (e) {}
+
+$("lChk").innerHTML = [
+  ["How the limit works", "RBI rules for personal gold loans, from April 2026: up to ₹2.5 lakh, 85% of the gold's value; up to ₹5 lakh, 80%; above that, 75%. Loans on your other gold count towards these sizes. If you repay all at the end, the interest counts inside the limit. Lenders can take up to 1 kg of ornaments and 50 g of coins per person."],
+  ["Expect a slightly lower value", "Lenders use the 30-day average or the previous day's closing price, whichever is lower."],
+  ["Watch the testing", "Purity and weight should be checked in front of you, with any stone deduction explained."],
+  ["Take the certificate", "It should show purity, gross and net weight, deductions and the value used."],
+  ["Ask for all fees in writing", "Yearly interest rate, processing and valuation fees, and late charges."],
+  ["Bars don't qualify", "Lenders can't lend against gold bars, gold ETFs or gold mutual funds."],
+  ["Getting your gold back", "At most 7 working days after full repayment. If the lender causes a delay, it owes you ₹5,000 a day."],
+].map(([t, d]) => `<details class="fold"><summary>${t}</summary><p>${d}</p></details>`).join("");
+
+function drawLRows() {
+  const opts = (list, cur) => list.map(([v, t]) => `<option value="${v}" ${cur === v ? "selected" : ""}>${t}</option>`).join("");
+  $("lRows").innerHTML = LG.map((o, i) => `
+    <div class="piece" data-i="${i}">
+      <div class="ph"><span>Piece ${i + 1}</span>${LG.length > 1 ? `<button class="rm" type="button" data-rm="${i}">Remove</button>` : ""}</div>
+      <div class="row">
+        <div class="f"><label for="lp${i}">Purity</label><select id="lp${i}" data-k="pur">${opts(LPUR_LABEL, o.pur)}</select></div>
+        <div class="f"><label for="lg${i}">Weight (g)</label><input id="lg${i}" data-k="gross" type="number" inputmode="decimal" min="0" step="any" placeholder="e.g. 20" value="${esc(o.gross)}"></div>
+      </div>
+      ${o.pur === "custom" ? `<div class="f"><label for="lc${i}">Tested purity (%)</label><input id="lc${i}" data-k="cp" type="number" inputmode="decimal" min="0" max="100" step="any" placeholder="e.g. 88.5" value="${esc(o.cp)}"></div>` : ""}
+      ${o.more ? `<div class="row">
+        <div class="f"><label for="ls${i}">Stones (g)</label><input id="ls${i}" data-k="stone" type="number" inputmode="decimal" min="0" step="any" placeholder="0" value="${esc(o.stone)}"></div>
+        <div class="f"><label for="lt${i}">Type</label><select id="lt${i}" data-k="type">${opts([["orn", "Jewellery"], ["coin", "Coin"]], o.type)}</select></div>
+      </div>` : `<button class="link" type="button" data-more="${i}">+ Stones or coin</button>`}
+    </div>`).join("");
+}
+
+// Share of value RBI allows when all the person's gold loans add up to total.
+const rbiShare = (total) => LTIERS.find(([upTo]) => total <= upTo)[1];
+// Largest new loan on gold worth v, when loans on other gold already add up to owed.
+const rbiCap = (v, owed) => Math.max(0, ...LTIERS.map(([upTo, share]) => Math.min(upTo - owed, v * share)));
+
+function loanCalc() {
+  const quoted = num("lunit") > 0 ? num("lrate") / num("lunit") : 0;
+  const pure = quoted / LPUR[LS.lRateK];
+  const pieces = LG.map((o) => {
+    const net = Math.max(0, pnum(o.gross) - pnum(o.stone));
+    const share = o.pur === "custom" ? pnum(o.cp, 100) / 100 : LPUR[o.pur];
+    return { o, net, perG: pure * share, val: net * pure * share };
+  });
+  let value = 0;
+  ["orn", "coin"].forEach((t) => {
+    const g = pieces.filter((p) => p.o.type === t);
+    const w = g.reduce((a, p) => a + p.net, 0), v = g.reduce((a, p) => a + p.val, 0);
+    value += w > LMAX_G[t] ? v * LMAX_G[t] / w : v;
+  });
+  const used = pieces.filter((p) => p.val > 0);
+  const all = used.reduce((a, p) => a + p.val, 0), net = used.reduce((a, p) => a + p.net, 0);
+
+  const ask = num("lask"), owed = num("lowe"), own = pnum($("lltv").value, 100) / 100;
+  const end = ask > 0 && LS.lRepay === "end";
+  const rate = num("lint") / 1200;
+  const months = end ? Math.min(12, Math.floor(num("lmon"))) : Math.floor(num("lmon"));
+  const grow = end ? 1 + rate * months : 1; // interest counts inside the limit only when paid at the end
+  const rbi = rbiCap(value, owed);
+  const cap = own > 0 ? Math.min(rbi, value * own) : rbi;
+
+  // Grams to pledge for the amount needed
+  const need = ask * grow;
+  const share = own > 0 ? Math.min(own, rbiShare(owed + need)) : rbiShare(owed + need);
+  const perG = net > 0 ? all / net : pieces[0].perG;
+  const kinds = new Set((used.length ? used : [pieces[0]]).map((p) => p.o.pur));
+  const kind = kinds.size === 1 && ![...kinds][0].startsWith("c") ? [...kinds][0] + "K" : "your gold";
+  const grams = ask > 0 && perG > 0 ? Math.ceil(need / share / perG * 10 - 1e-6) / 10 : 0;
+
+  // Cost of borrowing the amount needed
+  let cost = null;
+  if (ask > 0 && rate > 0 && months > 0) {
+    const emi = ask * rate / (1 - Math.pow(1 + rate, -months));
+    const interest = LS.lRepay === "emi" ? emi * months - ask : ask * rate * months;
+    cost = { monthly: LS.lRepay === "emi" ? emi : LS.lRepay === "int" ? ask * rate : 0, interest, total: ask + interest };
+  }
+  return { used, all, value, net, ask, owed, end, months, grow, rbi, cap, byLender: own > 0 && cap < rbi, loan: cap / grow, kind, grams, cost };
+}
+
+function renderLoan() {
+  ["lRateK", "lRepay"].forEach((id) => $(id).querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.v === LS[id]))));
+  $("lrate").placeholder = LS.lRateK + "K rate";
+  const C = loanCalc();
+  $("lCost").style.display = C.ask > 0 ? "flex" : "none";
+  $("lmonLbl").textContent = LS.lRepay === "end" ? "Months (max 12)" : "Months";
+  const wasOpen = !!$("lSlip").querySelector("details[open]");
+  const rs = (n) => "₹" + Math.floor(n + 1e-6).toLocaleString("en-IN");
+  const line = ([a, b, c]) => `<div${c ? ` class="${c}"` : ""}><span>${a}</span><span>${b}</span></div>`;
+  const pledge = C.grams > 0 ? `${C.grams} g of ${C.kind}` : "";
+  const has = C.value > 0;
+  $("barLbl").textContent = has || !pledge ? "Loan up to" : "Pledge about";
+  if (!has && !pledge) {
+    $("lSlip").innerHTML = '<p class="empty">Enter the rate and weight to see your loan amount.</p>';
+    $("barTotal").textContent = "₹0"; $("barSum").textContent = "Enter rate and weight";
+  } else {
+    const floor = Math.floor(C.loan + 1e-6), head = [], cost = [], R = [];
+    if (has && C.ask > 0) {
+      head.push(C.ask <= floor ? `✓ ${inr0(C.ask)} is within your limit` : `✗ ${inr0(C.ask)} is ${inr0(C.ask - floor)} over your limit`);
+      cost.push([C.ask <= floor ? "Pledge only about" : "You would need about", pledge]);
+    }
+    if (C.cost) {
+      if (LS.lRepay === "emi") cost.push(["Monthly EMI", inr0(C.cost.monthly), "tot"]);
+      if (LS.lRepay === "int") cost.push(["Interest each month", inr0(C.cost.monthly), "tot"]);
+      cost.push([`Total interest, ${C.months} month${C.months > 1 ? "s" : ""}`, inr0(C.cost.interest)]);
+      cost.push(["Total to repay", inr0(C.cost.total)]);
+    } else if (C.ask > 0) head.push(`Add interest and months to see the ${LS.lRepay === "emi" ? "EMI" : "cost"}`);
+    if (has) {
+      C.used.forEach((p) => R.push([`${p.o.type === "coin" ? "Coin" : "Piece"} ${LG.indexOf(p.o) + 1}: ${+p.net.toFixed(3)} g × ${inr0(p.perG)}`, inr0(p.val)]));
+      if (C.all - C.value > 0.5) R.push(["Over the weight limit", "− " + inr0(C.all - C.value)]);
+      R.push([`${C.byLender ? "Lender's" : "RBI"} limit, ${+(C.cap / C.value * 100).toFixed(1)}% of value`, rs(C.cap)]);
+      if (C.end && C.grow > 1) R.push([`Interest inside the limit, ${C.months} month${C.months > 1 ? "s" : ""}`, "− " + rs(C.cap - C.loan)]);
+      if (C.owed + (C.ask || floor) > 250000) R.push(["Repayment check by lender", "Yes"]);
+    }
+    const big = has ? rs(floor) : `${C.grams} g`;
+    $("lSlip").innerHTML = `
+      <span class="k">${has ? "Loan up to" : "Pledge about"}</span>
+      <span class="big">${big}</span>
+      <span class="sub">${has ? `Gold worth ${inr0(C.value)}` : `of ${C.kind} for ${inr0(C.ask)}`}</span>
+      ${head.map((t) => `<span class="sub">${t}</span>`).join("")}
+      ${cost.length ? `<div class="lines">${cost.map(line).join("")}</div>` : ""}
+      ${R.length ? `<details class="fold"${wasOpen ? " open" : ""}><summary>See breakdown</summary><div class="lines">${R.map(line).join("")}</div></details>` : ""}
+      <button class="copy" id="lCopy" type="button">Copy this estimate</button>`;
+    $("barTotal").textContent = big;
+    $("barSum").textContent = C.cost && C.cost.monthly ? `${LS.lRepay === "emi" ? "EMI" : "Interest"} ${inr0(C.cost.monthly)} a month` : has ? `Gold worth ${inr0(C.value)}` : `For ${inr0(C.ask)}`;
+    $("lCopy").onclick = () => navigator.clipboard.writeText(["Gold loan estimate", has ? `Loan up to: ${big}` : `Pledge about: ${pledge} for ${inr0(C.ask)}`,
+      ...(has ? [`Gold worth: ${inr0(C.value)}`] : []), ...head, ...[...cost, ...R].map(([a, b]) => `${a}: ${b}`)].join("\n"))
+      .then(() => { $("lCopy").textContent = "Copied"; }, () => { $("lCopy").textContent = "Copy not allowed here"; });
+  }
+  try {
+    const o = { LS, LG };
+    lInputs.forEach((k) => (o[k] = $(k).value));
+    localStorage.setItem(LKEY, JSON.stringify(o));
+  } catch (e) {}
+}
+
+["lRateK", "lRepay"].forEach((id) => $(id).addEventListener("click", (e) => {
+  const b = e.target.closest("button"); if (!b) return;
+  LS[id] = b.dataset.v; renderLoan();
+}));
+lInputs.forEach((id) => $(id).addEventListener("input", renderLoan));
+$("lRows").addEventListener("input", (e) => {
+  const el = e.target, p = el.closest(".piece"); if (!p || !el.dataset.k) return;
+  LG[Number(p.dataset.i)][el.dataset.k] = el.value;
+  if (el.dataset.k === "pur") { drawLRows(); $("lp" + p.dataset.i).focus(); }
+  renderLoan();
+});
+$("lRows").addEventListener("click", (e) => {
+  const m = e.target.closest("[data-more]");
+  if (m) { LG[Number(m.dataset.more)].more = true; drawLRows(); $("ls" + m.dataset.more).focus(); return; }
+  const b = e.target.closest("[data-rm]"); if (!b) return;
+  LG.splice(Number(b.dataset.rm), 1); drawLRows(); renderLoan();
+});
+$("addL").addEventListener("click", () => { LG.push(newL()); drawLRows(); renderLoan(); });
+
+// ---------- menu (#loan opens the loan page directly, so it can be shared as a link)
+function showView(v) {
+  view = v;
+  $("tagline").textContent = (v === "loan" ? "" : "Enter what the shop tells you. ") + "Nothing leaves your phone.";
+  $("viewPrice").hidden = v !== "price"; $("viewLoan").hidden = v !== "loan";
+  $("menu").querySelectorAll("button").forEach((b) => b.dataset.view === v ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current"));
+  v === "loan" ? renderLoan() : renderKeepChecks();
+}
+$("menu").addEventListener("click", (e) => {
+  const b = e.target.closest("button"); if (!b || b.dataset.view === view) return;
+  try { history.replaceState(null, "", b.dataset.view === "loan" ? "#loan" : location.pathname + location.search); } catch (err) {}
+  showView(b.dataset.view);
+});
+window.addEventListener("hashchange", () => showView(location.hash === "#loan" ? "loan" : "price"));
+
+// Clear all (the open page only): tap twice (dialogs are unreliable inside embedded pages).
 let armTimer = null;
 $("clearAll").addEventListener("click", () => {
   const b = $("clearAll");
@@ -527,6 +782,13 @@ $("clearAll").addEventListener("click", () => {
     return;
   }
   clearTimeout(armTimer); b.classList.remove("arm"); b.textContent = "Clear all";
+  if (view === "loan") {
+    LS = { ...L_DEF }; LG = [newL()];
+    lInputs.forEach((k) => ($(k).value = k === "lunit" ? "10" : ""));
+    $("lMore").open = false;
+    drawLRows(); renderLoan(); window.scrollTo({ top: 0 });
+    return;
+  }
   S = { ...DEFAULT_S }; ITEMS = [newItem()]; OLD = [newOld()];
   inputs.forEach((k) => ($(k).value = DEFAULT_VAL[k] || ""));
   $("sepGst").checked = false; $("gstNet").checked = false;
@@ -535,12 +797,13 @@ $("clearAll").addEventListener("click", () => {
   window.scrollTo({ top: 0 });
 });
 
-$("bar").addEventListener("click", () => $("slip").scrollIntoView({ behavior: "smooth", block: "start" }));
-$("slip").style.scrollMarginTop = "12px";
+$("bar").addEventListener("click", () => $(view === "loan" ? "lSlip" : "slip").scrollIntoView({ behavior: "smooth", block: "start" }));
+$("slip").style.scrollMarginTop = $("lSlip").style.scrollMarginTop = "12px";
 
 drawItems();
 drawOldRows();
-render();
+drawLRows();
+showView(location.hash === "#loan" ? "loan" : "price");
 }
 </script>
 </body>
